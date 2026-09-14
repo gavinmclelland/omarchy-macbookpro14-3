@@ -118,7 +118,7 @@ install_pipewire() {
 		"$USER_HOME/.config/wireplumber/wireplumber.conf.d/51-cs8409.conf"
 	echo "    Then as $USER_NAME: systemctl --user enable --now macbook-internal-mic.service cs8409-dsp-unity.service"
 	echo "    systemctl --user restart pipewire wireplumber"
-	echo "    wpctl set-default the sink named cs8409_speakers"
+	echo "    pactl set-default-sink cs8409_speakers"
 }
 
 case "$step" in
