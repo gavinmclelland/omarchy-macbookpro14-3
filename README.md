@@ -35,6 +35,7 @@ DMI product. Esc is the left Touch Bar key, not a separate device.
 | USB-C after suspend | works | `boot/` `pcie_ports=compat` |
 | NVMe suspend | works | `d3cold_allowed=0` on `0000:02:00.0` |
 | Radeon Pro 560 panel | works (256 MiB visible BAR) | `amdgpu` `eDP-1` — Intel cannot drive the LCD |
+| Hyprland graphical login | works after normal reboot | [Login recovery](#hyprland-login-loop) |
 | TB dim with screen idle | [#1](https://github.com/gavinmclelland/omarchy-macbookpro14-3/issues/1) | `phase:work` |
 | Chromium / CEF GPU abort | Chromium mitigated; Spotify still hits it | [#2](https://github.com/gavinmclelland/omarchy-macbookpro14-3/issues/2) **reopened** |
 | ALS / IIO lux | works | [#3](https://github.com/gavinmclelland/omarchy-macbookpro14-3/issues/3) closed |
@@ -61,6 +62,26 @@ live NVRAM file before that reboot.
 
 Touch Bar modules are blacklisted and loaded after `multi-user.target` on
 purpose. Loading them at sysinit can hang the box with no login screen.
+
+## Hyprland login loop
+
+On the MacBookPro14,3, Hyprland aborted at graphical login when the local
+`AQ_DRM_DEVICES` override pointed directly at a PCI symlink under
+`/dev/dri/by-path/`. Aquamarine uses `:` to separate device paths, so the
+colons inside the PCI address split the override and left Hyprland without
+a usable DRM device.
+[Hyprland Multi-GPU documentation](https://wiki.hypr.land/0.55.0/configuring/advanced-and-cool/multi-gpu/#creating-consistent-device-paths-for-specific-cards)
+
+1. Sign in from a text console (TTY) and back up
+   `~/.config/uwsm/env.d/99-t1-dfr` outside the `env.d` directory.
+2. Edit the original file and comment out the `export AQ_DRM_DEVICES=...`
+   line. Hyprland can then auto-detect the GPUs.
+3. Once any running system update has finished, reboot normally and sign
+   in at the graphical login screen.
+
+**Verified on 2026-12-08:** After disabling the override, the MacBookPro14,3
+completed a normal reboot, graphical login succeeded, and the Omarchy
+desktop stayed stable during the post-reboot check.
 
 ## Speakers
 
