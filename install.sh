@@ -22,8 +22,12 @@ install_firmware() {
 
 install_cs8409() {
 	echo "==> CS8409 DKMS (davidjo)"
-	if grep -q '^snd_hda_codec_cs8409 ' /proc/modules; then
-		echo "    already loaded — skip clone/build"
+	# Mainline also ships snd_hda_codec_cs8409, but its quirk table is Dell-only:
+	# it binds and accepts streams while this machine's MAX98706 amps stay
+	# uninitialised — card present, zero sound. Test where the module comes
+	# from, not just whether something by that name happens to be loaded.
+	if modinfo -n snd_hda_codec_cs8409 2>/dev/null | grep -q '/updates/dkms/'; then
+		echo "    davidjo DKMS already active — skip clone/build"
 		return 0
 	fi
 	"$ROOT/scripts/install-cs8409-dkms.sh"
@@ -114,7 +118,7 @@ install_pipewire() {
 		"$USER_HOME/.config/wireplumber/wireplumber.conf.d/51-cs8409.conf"
 	echo "    Then as $USER_NAME: systemctl --user enable --now macbook-internal-mic.service cs8409-dsp-unity.service"
 	echo "    systemctl --user restart pipewire wireplumber"
-	echo "    wpctl set-default the sink named cs8409_speakers"
+	echo "    pactl set-default-sink cs8409_speakers"
 }
 
 case "$step" in
